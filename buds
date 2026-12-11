@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+
+# Replace this with your Xiaomi Buds 6 MAC address
+DEVICE_MAC="64:8F:DB:91:C6:8F"
+
+if ! command -v bluetoothctl &> /dev/null; then
+    echo "Error: bluetoothctl is not installed."
+    exit 1
+fi
+
+is_connected() {
+    bluetoothctl info "$DEVICE_MAC" 2>/dev/null | grep -q "Connected: yes"
+}
+
+case "$1" in
+    s)
+        if is_connected; then
+            echo "Status: Connected"
+        else
+            echo "Status: Disconnected"
+        fi
+        ;;
+    c)
+        if is_connected; then
+            echo "Already connected."
+        else
+            bluetoothctl power on > /dev/null
+            echo "Connecting Xiaomi Buds 6..."
+            bluetoothctl connect "$DEVICE_MAC"
+        fi
+        ;;
+    d)
+        if ! is_connected; then
+            echo "Already disconnected."
+        else
+            echo "Disconnecting Xiaomi Buds 6..."
+            bluetoothctl disconnect "$DEVICE_MAC"
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {s|c|d}"
+        echo "  s - show status"
+        echo "  c - connect"
+        echo "  d - disconnect"
+        exit 1
+        ;;
+esac
